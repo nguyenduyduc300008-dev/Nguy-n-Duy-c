@@ -24,8 +24,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract project archive
-        run: unzip -q tarot-nhu-hieu-web.zip -d app
+      - name: Extract project archive safely
+        run: |
+          python - <<'PY'
+          import shutil
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+
+          root = Path("app").resolve()
+          root.mkdir(parents=True, exist_ok=True)
+          with ZipFile("tarot-nhu-hieu-web.zip") as archive:
+              for entry in archive.infolist():
+                  relative = PurePosixPath(entry.filename.replace("\\\\", "/"))
+                  target = (root / Path(*relative.parts)).resolve()
+                  if target != root and root not in target.parents:
+                      raise ValueError(f"Unsafe archive path: {entry.filename}")
+                  if entry.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                      continue
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with archive.open(entry) as source, target.open("wb") as destination:
+                      shutil.copyfileobj(source, destination)
+          PY
       - name: Install dependencies
         run: npm ci --prefix app
       - name: Build site for GitHub Pages
