@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: python3 extract_archive.py && npm ci --prefix app && npm run build --prefix app
+    buildCommand: mkdir -p app && tar -xzf tarot-nhu-hieu-web-render.tar.gz -C app --no-same-owner && npm ci --prefix app && npm run build --prefix app
     startCommand: npm start --prefix app
     healthCheckPath: /api/healthz
     autoDeployTrigger: commit
