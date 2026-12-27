@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: tarotnhuhieu
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: python3 extract_archive.py && npm ci --prefix app && npm run build --prefix app
+    startCommand: npm start --prefix app
+    healthCheckPath: /api/healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_ACCESS_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_ORIGIN
+        value: https://tarotnhuhieu.onrender.com
