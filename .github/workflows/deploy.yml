@@ -35,7 +35,7 @@ jobs:
           root.mkdir(parents=True, exist_ok=True)
           with ZipFile("tarot-nhu-hieu-web.zip") as archive:
               for entry in archive.infolist():
-                  relative = PurePosixPath(entry.filename.replace("\\\\", "/"))
+                  relative = PurePosixPath(entry.filename.replace("\\", "/"))
                   target = (root / Path(*relative.parts)).resolve()
                   if target != root and root not in target.parents:
                       raise ValueError(f"Unsafe archive path: {entry.filename}")
